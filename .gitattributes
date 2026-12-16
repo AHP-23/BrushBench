@@ -1,0 +1,4 @@
+* text=auto
+*.py text eol=lf
+# Preserve the upstream engine byte for byte across Windows and Unix checkouts.
+rd_brush_optimizer.py -text

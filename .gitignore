@@ -1,0 +1,28 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local builds and release packages
+build/
+dist/
+*.spec
+*.exe
+*.zip
+
+# Player data and local configuration
+saves/
+slot-*.json
+last-slot.txt
+.env
+.env.*
+*.log
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
