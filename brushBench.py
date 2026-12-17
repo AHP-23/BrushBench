@@ -54,7 +54,7 @@ def resetGraphs():
     milestoneHistory.clear()
     lastSoftcap = None
     lastMilestones = None
-    canvas.delete("all")
+    drawQe()
 
 
 def recordSave(state):
