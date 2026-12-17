@@ -19,14 +19,21 @@ def precisionSeconds(seconds):
             return tolerance
     raise ValueError("Start the precision thresholds at 0 minutes")
 
+def softcapThreshold(state):
+    if state["redrawCount"]:
+        return Decimal(str(state["totalQuintessenceGained"]))
+
+    effects = state.get("multiverse", {}).get("resolvedEffects", {})
+    bonus = effects.get("firstSoftcapAndRedrawQuintessenceBonus", 0)
+
+    return Decimal(1000) + Decimal(str(bonus))
 
 def estimateSoftcaps(path, maxSoftcap, maxRunHours, maxGapHours, *, includePlans=False):
     """Search in ticks. The time budget and gap limit are both specified in hours."""
     saveState = engine.read_save(path)
     origin = time.time()
     pending = engine.STARTING_PENDING_QE = engine.to_dec(saveState["pending"])
-    lifetime = engine.to_dec(saveState["totalQuintessenceGained"])
-    threshold = engine.SOFTCAP_THRESHOLD = lifetime if saveState["redrawCount"] else Decimal(1000)
+    threshold = engine.SOFTCAP_THRESHOLD = softcapThreshold(saveState)
 
     if threshold <= 0:
         raise ValueError("Invalid softcap threshold")

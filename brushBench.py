@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from tkinter import filedialog
+from softcapOptimizer import softcapThreshold
 
 import optimizerUi
 
@@ -35,13 +36,12 @@ timelineGeometry = None
 
 
 def getSoftcap(state, pending):
-    lifetime = Decimal(str(state["totalQuintessenceGained"]))
-    threshold = lifetime if state["redrawCount"] else Decimal(1000)
+    threshold = softcapThreshold(state)
 
     if pending < threshold or threshold <= 0:
         return 0
-    ratio = pending / threshold
-    return int(ratio.ln() / Decimal(2).ln()) + 1
+
+    return int(pending // threshold).bit_length()
 
 
 def resetGraphs():
