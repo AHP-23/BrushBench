@@ -33,6 +33,7 @@ brushTimeline = []
 brushRows = {}
 hoveredBrush = None
 timelineGeometry = None
+markerBindings = []
 
 
 def getSoftcap(state, pending):
@@ -211,6 +212,12 @@ def timelineHover(event):
 def drawQe(event=None):
     global timelineGeometry
     timelineGeometry = None
+
+    # Release previous marker callbacks
+    for line, sequence, callbackId in markerBindings:
+        canvas.tag_unbind(line, sequence, callbackId)
+
+    markerBindings.clear()
     canvas.delete("all")
     width = canvas.winfo_width()
     height = canvas.winfo_height()
@@ -321,10 +328,21 @@ def drawQe(event=None):
 
         lineColor = "#ffcc00" if len(colors) > 1 else labels[0][1]
         line = canvas.create_line(x, top, x, bottom, fill=lineColor, width=2, dash=(5, 4))
-        canvas.tag_bind(
-            line, "<Enter>", lambda event, data=labels, marker=line: showMarker(event, data, marker)
+        
+        enterId = canvas.tag_bind(
+            line, "<Enter>",
+            lambda event, data=labels, marker=line:
+                showMarker(event, data, marker)
         )
-        canvas.tag_bind(line, "<Leave>", lambda event, marker=line: hideMarker(event, marker))
+
+        leaveId = canvas.tag_bind(
+            line, "<Leave>",
+            lambda event, marker=line:
+                hideMarker(event, marker)
+        )
+
+        markerBindings.append((line, "<Enter>", enterId))
+        markerBindings.append((line, "<Leave>", leaveId))
 
     if showTimeline:
         timelineGeometry = (left, right, height, startTime, duration)
